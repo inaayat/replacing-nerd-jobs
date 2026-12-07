@@ -16,16 +16,24 @@
 
     document.getElementById('root').innerHTML = renderQuickLogBar();
     const shell = document.getElementById('al-quicklog');
-    shell.classList.add('has-title', 'is-expanded');
+    const offTheater = new URLSearchParams(location.search).get('mode') === 'off';
+    shell.classList.add('is-expanded');
     document.getElementById('ql-expand').removeAttribute('inert');
     document.getElementById('ql-title').value = 'Weapons';
-    document.getElementById('ql-location').value = 'AMC Lincoln Square 13';
-    document.getElementById('ql-ticket').value = '24.95';
-    document.getElementById('ql-format').value = 'IMAX';
-    document.getElementById('ql-auditorium').value = '9';
-    document.getElementById('ql-seat').value = 'G12';
     document.getElementById('ql-rating').value = '4';
-    document.getElementById('ql-notes').value = 'Late show';
+    if (offTheater) {
+      shell.classList.add('is-off-theater');
+      shell.querySelector('[data-log-mode="theater"]').classList.remove('is-active');
+      shell.querySelector('[data-log-mode="off-theater"]').classList.add('is-active');
+    } else {
+      shell.classList.add('has-title');
+      document.getElementById('ql-location').value = 'AMC Lincoln Square 13';
+      document.getElementById('ql-ticket').value = '24.95';
+      document.getElementById('ql-format').value = 'IMAX';
+      document.getElementById('ql-auditorium').value = '9';
+      document.getElementById('ql-seat').value = 'G12';
+      document.getElementById('ql-notes').value = 'Late show';
+    }
   </script>
 </body>
 </html>

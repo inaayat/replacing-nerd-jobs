@@ -275,14 +275,33 @@ a { color: var(--al-burgundy); }
   .al-quicklog-form {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
-  .al-quicklog-primary {
-    grid-template-columns: 1fr 1fr;
+  .al-quicklog-primary,
+  .al-quicklog.has-title:not(.is-off-theater) .al-quicklog-primary {
+    width: 100%;
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: 1fr;
   }
-  .al-quicklog-field--title { grid-column: 1 / -1; }
-  .al-quicklog-field--location { grid-column: 1 / -1; }
+  .al-quicklog-expand {
+    width: 100%;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .al-quicklog-field--date,
+  .al-quicklog-field--title,
+  .al-quicklog-field--location,
+  .al-quicklog-field--ticket {
+    grid-column: 1 / -1;
+  }
   .al-quicklog-field--submit {
     width: 100%;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .al-quicklog-field--submit label {
+    display: none;
   }
 }
 
@@ -4542,16 +4561,40 @@ table.al-table {
   .al-quicklog-form {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .al-quicklog-primary {
-    grid-template-columns: 1fr 1fr;
+  .al-quicklog-primary,
+  .al-quicklog.has-title:not(.is-off-theater) .al-quicklog-primary {
+    width: 100%;
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: 1fr;
     gap: 5px;
+  }
+
+  .al-quicklog-expand {
+    width: 100%;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .al-quicklog-field--date,
+  .al-quicklog-field--title,
+  .al-quicklog-field--location,
+  .al-quicklog-field--ticket {
+    grid-column: 1 / -1;
   }
 
   .al-quicklog-field--submit {
     width: 100%;
     margin-top: 2px;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .al-quicklog-field--submit label {
+    display: none;
   }
 
   .al-quicklog-submit {
