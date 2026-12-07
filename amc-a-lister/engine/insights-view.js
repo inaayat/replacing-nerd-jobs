@@ -1,11 +1,14 @@
 import { chargeMonth, topActorsByRating, ratingMovies, ratingStarBucket } from './billing.js';
-import { money, unitMoney, escapeHtml, monthLabel, shortDate } from './format.js';
+import { money, unitMoney, escapeHtml, monthLabel, shortDate, formatRuntime } from './format.js';
 import {
   buildDayStats,
   buildFormatStats,
   buildHabitStats,
   buildTheaterStats,
   buildValueStats,
+  buildMonthScreenTimes,
+  monthScreenTimeLabel,
+  combineMonthScreenTimes,
 } from './statistics.js';
 
 /**
@@ -25,6 +28,7 @@ export function renderInsightsHtml({
   const watchList = (watches || []).filter((watch) => watch.in_theaters !== false);
   const byMonth = summary.byMonth || [];
   const moviesByMonth = groupMovies(watchList, (watch) => chargeMonth(watch.watched_on));
+  const screenTimeByMonth = buildMonthScreenTimes(watchList);
   const moviesByRating = groupMovies(
     ratingMovies(watchList).filter((movie) => movie.rating != null),
     (movie) => ratingStarBucket(movie.rating),
@@ -43,7 +47,7 @@ export function renderInsightsHtml({
   return `
     ${renderValueCategory(summary, valueStats, voice)}
     <div class="al-insights-overview" aria-label="Stats overview">
-      ${renderByMonthSection(byMonth, moviesByMonth, voice)}
+      ${renderByMonthSection(byMonth, moviesByMonth, screenTimeByMonth, voice)}
       ${renderRatingSection(ratings, ratingBuckets, moviesByRating, watchList)}
     </div>
     ${hideTheaters ? '' : renderTheaterCategory(theaterStats, moviesByTheater, voice)}
@@ -58,8 +62,9 @@ export function wireInsights(root, { summary = {}, watches = [] } = {}) {
   const watchList = (watches || []).filter((watch) => watch.in_theaters !== false);
   const byMonth = summary.byMonth || [];
   const moviesByMonth = groupMovies(watchList, (watch) => chargeMonth(watch.watched_on));
+  const screenTimeByMonth = buildMonthScreenTimes(watchList);
   wireInsightSections(root);
-  wireByMonthYear(root, byMonth, moviesByMonth);
+  wireByMonthYear(root, byMonth, moviesByMonth, screenTimeByMonth);
   requestAnimationFrame(() => {
     root.querySelectorAll('.al-meter-fill, .al-rating-bar-fill').forEach((element) => {
       element.style.width = `${element.dataset.width || '0'}%`;
@@ -391,7 +396,7 @@ function renderRatingSection(ratings, ratingBuckets, moviesByRating, watches) {
   `, { className: 'al-insight--rating', expanded: true, kicker: 'Top summary' });
 }
 
-function renderByMonthSection(byMonth, moviesByMonth, voice = 'you') {
+function renderByMonthSection(byMonth, moviesByMonth, screenTimeByMonth, voice = 'you') {
   const rows = byMonth || [];
   if (!rows.length) {
     return insightSection('By month', `
@@ -417,7 +422,7 @@ function renderByMonthSection(byMonth, moviesByMonth, voice = 'you') {
       </p>
       ${yearFilter}
     </div>
-    <div id="by-month-table">${renderMonthTable(rows, moviesByMonth)}</div>
+    <div id="by-month-table">${renderMonthTable(rows, moviesByMonth, screenTimeByMonth)}</div>
   `, { className: 'al-by-month', expanded: true, kicker: 'Top summary' });
 }
 
@@ -491,7 +496,7 @@ function rankTable({ headers, rows, className = '' }) {
   `;
 }
 
-function renderMonthTable(byMonth, moviesByMonth) {
+function renderMonthTable(byMonth, moviesByMonth, screenTimeByMonth = new Map()) {
   const totals = byMonth.reduce(
     (acc, row) => ({
       movies: acc.movies + row.movies,
@@ -500,6 +505,9 @@ function renderMonthTable(byMonth, moviesByMonth) {
       savings: acc.savings + row.savings,
     }),
     { movies: 0, charged: 0, bill: 0, savings: 0 },
+  );
+  const totalScreen = combineMonthScreenTimes(
+    byMonth.map((row) => screenTimeByMonth.get(row.month)),
   );
 
   return `
@@ -515,11 +523,18 @@ function renderMonthTable(byMonth, moviesByMonth) {
           </tr>
         </thead>
         <tbody>
-          ${byMonth.map((row) => renderMonthRow(row, moviesByMonth.get(row.month) || [])).join('')}
+          ${byMonth.map((row) => renderMonthRow(
+            row,
+            moviesByMonth.get(row.month) || [],
+            screenTimeByMonth.get(row.month),
+          )).join('')}
         </tbody>
         <tfoot>
           <tr class="al-month-total">
-            <th scope="row">Total</th>
+            <th scope="row">
+              Total
+              ${renderScreenTime(totalScreen)}
+            </th>
             <th class="num">${totals.movies}</th>
             <th class="num">${money(totals.charged)}</th>
             <th class="num">${money(totals.bill)}</th>
@@ -531,11 +546,26 @@ function renderMonthTable(byMonth, moviesByMonth) {
   `;
 }
 
-function renderMonthRow(row, movies) {
+function renderScreenTime(stats) {
+  const label = monthScreenTimeLabel(stats);
+  if (!label) return '';
+  const missingAt = label.indexOf('(');
+  const main = missingAt >= 0 ? label.slice(0, missingAt).trim() : label;
+  const missing = missingAt >= 0 ? label.slice(missingAt) : '';
+  return `
+    <span class="al-month-screen-time">
+      ${main ? `<span class="al-month-screen-dur">${escapeHtml(main)}</span>` : ''}
+      ${missing ? `<span class="al-month-screen-miss">${escapeHtml(missing)}</span>` : ''}
+    </span>
+  `;
+}
+
+function renderMonthRow(row, movies, screenTime) {
   return `
     <tr class="al-month-row al-hover-target" tabindex="0">
       <td>
-        ${escapeHtml(monthLabel(row.month))}
+        <span class="al-month-name">${escapeHtml(monthLabel(row.month))}</span>
+        ${row.movies ? renderScreenTime(screenTime) : ''}
         ${renderMoviesPopup(movies, { empty: 'No movies this month.' })}
       </td>
       <td class="num">${row.movies}</td>
@@ -578,7 +608,7 @@ function groupMovies(watches, keyFor) {
   return map;
 }
 
-function wireByMonthYear(root, byMonth, moviesByMonth) {
+function wireByMonthYear(root, byMonth, moviesByMonth, screenTimeByMonth) {
   const select = root.querySelector('#by-month-year');
   const target = root.querySelector('#by-month-table');
   if (!select || !target) return;
@@ -587,7 +617,7 @@ function wireByMonthYear(root, byMonth, moviesByMonth) {
       ? byMonth.filter((row) => row.month.startsWith(select.value))
       : byMonth;
     target.innerHTML = rows.length
-      ? renderMonthTable(rows, moviesByMonth)
+      ? renderMonthTable(rows, moviesByMonth, screenTimeByMonth)
       : '<div class="al-empty">No months in that year.</div>';
   });
 }
@@ -614,13 +644,6 @@ function averageWatchRating(watches) {
 
 function normalizeGroup(value, fallback) {
   return (String(value || '').trim() || fallback).toLowerCase().replace(/\s+/g, ' ');
-}
-
-function formatRuntime(minutes) {
-  const rounded = Math.round(minutes);
-  const hours = Math.floor(rounded / 60);
-  const remainder = rounded % 60;
-  return remainder ? `${hours}h ${remainder}m` : `${hours}h`;
 }
 
 function formatPercent(value) {

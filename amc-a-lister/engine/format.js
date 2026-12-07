@@ -51,6 +51,16 @@ export function monthLabel(iso) {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
+/** Compact duration for stats: "12h 34m", "2h", or "45m". */
+export function formatRuntime(minutes) {
+  const rounded = Math.round(Number(minutes) || 0);
+  if (rounded <= 0) return '0m';
+  const hours = Math.floor(rounded / 60);
+  const remainder = rounded % 60;
+  if (!hours) return `${remainder}m`;
+  return remainder ? `${hours}h ${remainder}m` : `${hours}h`;
+}
+
 export function ratingLabel(watch) {
   if (watch.dnf) return 'DNF';
   if (watch.rating == null) return '—';

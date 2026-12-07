@@ -235,11 +235,31 @@ a { color: var(--al-burgundy); }
   padding: 8px 10px;
 }
 
+.al-quicklog-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 6px;
+}
+
 .al-quicklog-primary {
   display: grid;
-  grid-template-columns: minmax(0, 120px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
   gap: 6px;
   align-items: end;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.al-quicklog-field--submit {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.al-quicklog-expand {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .al-quicklog:not(.has-title) .al-quicklog-field--location,
@@ -248,16 +268,22 @@ a { color: var(--al-burgundy); }
 }
 
 .al-quicklog.has-title:not(.is-off-theater) .al-quicklog-primary {
-  grid-template-columns: minmax(0, 120px) minmax(0, 2fr) minmax(0, 1.5fr) minmax(5.5rem, 7rem) auto;
+  grid-template-columns: minmax(0, 120px) minmax(0, 2fr) minmax(0, 1.5fr) minmax(5.5rem, 7rem);
 }
 
 @media (max-width: 720px) {
+  .al-quicklog-form {
+    display: flex;
+    flex-direction: column;
+  }
   .al-quicklog-primary {
     grid-template-columns: 1fr 1fr;
   }
   .al-quicklog-field--title { grid-column: 1 / -1; }
   .al-quicklog-field--location { grid-column: 1 / -1; }
-  .al-quicklog-field--submit { grid-column: 1 / -1; }
+  .al-quicklog-field--submit {
+    width: 100%;
+  }
 }
 
 .al-quicklog-field {
@@ -3739,15 +3765,16 @@ table.al-table {
 
   .al-by-month .al-month-table th:first-child,
   .al-by-month .al-month-table td:first-child {
-    width: 22%;
+    width: 30%;
     padding-left: 2px;
-    white-space: nowrap;
+    white-space: normal;
     font-weight: 600;
+    vertical-align: top;
   }
 
   .al-by-month .al-month-table th.num,
   .al-by-month .al-month-table td.num {
-    width: 19.5%;
+    width: 17.5%;
     padding-right: 2px;
     text-align: right !important;
     font-variant-numeric: tabular-nums;
@@ -3764,6 +3791,10 @@ table.al-table {
   .al-by-month .al-month-table tfoot th {
     border-top: 2px solid var(--al-line);
     padding-top: 8px;
+  }
+
+  .al-month-screen-time {
+    font-size: 0.62rem;
   }
 
   .al-insight .al-table-wrap--cards {
@@ -4048,10 +4079,37 @@ table.al-table {
   font-size: 0.82rem;
 }
 
+.al-month-name {
+  display: block;
+  white-space: nowrap;
+}
+
+.al-month-screen-time {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--al-muted);
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.al-month-screen-dur {
+  white-space: nowrap;
+}
+
+.al-month-screen-miss {
+  display: block;
+}
+
 .al-month-table tfoot th {
   border-top: 2px solid var(--al-line);
   font-weight: 600;
   color: var(--al-text);
+}
+
+.al-month-table tfoot .al-month-screen-time {
+  font-weight: 400;
 }
 
 .al-month-table .is-savings { color: #0d7a42; }
@@ -4481,12 +4539,18 @@ table.al-table {
     margin-bottom: 10px;
   }
 
+  .al-quicklog-form {
+    display: flex;
+    flex-direction: column;
+  }
+
   .al-quicklog-primary {
     grid-template-columns: 1fr 1fr;
     gap: 5px;
   }
 
   .al-quicklog-field--submit {
+    width: 100%;
     margin-top: 2px;
   }
 

@@ -416,6 +416,9 @@ function inviteCardHtml(invite, kind) {
           · ${escapeHtml(invite.location || '—')}
           · ${money(invite.ticket_cents)}
           ${invite.format ? ` · ${escapeHtml(invite.format)}` : ''}
+          ${invite.auditorium || invite.seat
+            ? ` · ${escapeHtml([invite.auditorium, invite.seat].filter(Boolean).join(' · '))}`
+            : ''}
         </p>
       </div>
       ${kind === 'incoming' ? `

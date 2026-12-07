@@ -94,11 +94,11 @@ function faqBody() {
     faqSection('Sharing &amp; friends', [
       faqItem(
         'How do I add someone to a movie?',
-        'On a theater log entry, type their A-Lister username in Seen with. Public profiles with no username can also be added by the first name shown on the leaderboard. If they already logged the same movie on the same date, you are tagged as watched together immediately. Otherwise they get a pending showing invite with the movie, theater, and ticket cost.',
+        'On a theater log entry, type their A-Lister username in Seen with. Public profiles with no username can also be added by the first name shown on the leaderboard. If they already logged the same movie on the same date, you are tagged as watched together immediately. Otherwise they get a pending showing invite with the movie, theater, ticket price, format, auditorium, and seat.',
       ),
       faqItem(
         'What happens when someone invites me?',
-        'Showing invites appear on your Watch log. Accept adds it to your log, or tags an existing same-date/movie row — never a duplicate. Deny dismisses it. Invites you sent live on this Settings page; you can delete one before they respond.',
+        'Showing invites appear on your Watch log. Accept adds it to your log with the shared theater, ticket price, format, auditorium, and seat, or tags an existing same-date/movie row and fills only blank fields — never a duplicate, and never overwrites details you already entered. Deny dismisses it. Invites you sent live on this Settings page; you can delete one before they respond.',
       ),
     ]),
     faqSection('Leaderboard &amp; privacy', [

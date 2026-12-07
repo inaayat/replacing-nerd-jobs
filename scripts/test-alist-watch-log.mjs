@@ -184,6 +184,10 @@ const adding = watchLogListHtml(state({ addingId: 'w1' }));
 assert(adding.includes('data-add-viewer-form="w1"'), 'the person icon opens the add-someone form on the card');
 assert(adding.includes('is-adding'), 'the card marks the add form open');
 assert(!adding.includes('<dt>Format</dt>'), 'the add form replaces the detail panel');
+assert(
+  adding.includes('format, auditorium, and seat'),
+  'add-someone copy says the invite includes screening details',
+);
 
 const editing = watchLogListHtml(state({ editingId: 'w1' }));
 assert(editing.includes('al-watch-grid-item--editing'), 'edit spans the grid');

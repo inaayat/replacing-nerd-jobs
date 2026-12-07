@@ -1,4 +1,65 @@
+import { formatRuntime } from './format.js';
+
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export { formatRuntime };
+
+/** Sum runtimes for one month. Movies without runtime_min are counted, not added. */
+export function monthScreenTime(watches) {
+  let totalRuntimeMin = 0;
+  let runtimeCount = 0;
+  let missingRuntime = 0;
+  for (const watch of watches || []) {
+    if (Number(watch.runtime_min) > 0) {
+      totalRuntimeMin += Number(watch.runtime_min);
+      runtimeCount += 1;
+    } else {
+      missingRuntime += 1;
+    }
+  }
+  return { totalRuntimeMin, runtimeCount, missingRuntime };
+}
+
+export function monthScreenTimeLabel(stats) {
+  const { totalRuntimeMin = 0, runtimeCount = 0, missingRuntime = 0 } = stats || {};
+  if (!runtimeCount && !missingRuntime) return '';
+  const parts = [];
+  if (runtimeCount) parts.push(`Screen time ${formatRuntime(totalRuntimeMin)}`);
+  if (missingRuntime) parts.push(`(${missingRuntime} without runtime)`);
+  return parts.join(' ');
+}
+
+export function combineMonthScreenTimes(list) {
+  return (list || []).reduce(
+    (acc, stats) => ({
+      totalRuntimeMin: acc.totalRuntimeMin + Number(stats?.totalRuntimeMin || 0),
+      runtimeCount: acc.runtimeCount + Number(stats?.runtimeCount || 0),
+      missingRuntime: acc.missingRuntime + Number(stats?.missingRuntime || 0),
+    }),
+    { totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 0 },
+  );
+}
+
+/** Map of charge-month (`YYYY-MM-01`) → screen-time stats for in-theater watches. */
+export function buildMonthScreenTimes(watches) {
+  const groups = new Map();
+  for (const watch of watches || []) {
+    const month = monthKey(watch.watched_on);
+    if (!month) continue;
+    if (!groups.has(month)) groups.set(month, []);
+    groups.get(month).push(watch);
+  }
+  const out = new Map();
+  for (const [month, list] of groups) {
+    out.set(month, monthScreenTime(list));
+  }
+  return out;
+}
+
+function monthKey(value) {
+  const match = /^(\d{4})-(\d{2})/.exec(String(value || ''));
+  return match ? `${match[1]}-${match[2]}-01` : null;
+}
 
 export function buildTheaterStats(watches) {
   return groupedWatchStats(watches, {

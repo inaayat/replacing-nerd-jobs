@@ -281,8 +281,8 @@ function addViewerFormHtml(watch) {
         <p class="al-muted al-add-viewer-hint">
           If they already logged the same movie on ${shortDate(watch.watched_on)},
           both entries are tagged as watched together (no duplicate). Otherwise they
-          get an invite with movie, theater, and ticket cost (${money(watch.ticket_cents)})
-          to accept or deny.
+          get an invite with movie, theater, ticket price, format, auditorium, and seat
+          (${money(watch.ticket_cents)}) to accept or deny.
         </p>
       </form>
     </div>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monthly stats harness</title>
+  <link rel="stylesheet" href="/amc-a-lister/engine/app.css" />
+  <style>
+    body { margin: 0; background: var(--al-cream, #faf3e3); }
+    .al-content-scroll { padding: 16px; max-width: 960px; }
+  </style>
+</head>
+<body data-page="statistics">
+  <div class="al-content-scroll">
+    <div class="al-page-header">
+      <h1 class="al-page-title">Stats</h1>
+      <p class="al-page-sub">Your membership value, movie taste, theaters, formats, cast, and watching habits.</p>
+    </div>
+    <main class="al-main al-main--insights" id="insights-main"></main>
+  </div>
+  <script type="module">
+    import { renderInsightsHtml } from '/amc-a-lister/engine/insights-view.js';
+
+    const watches = [
+      { title: 'Weapons', watched_on: '2026-08-02', runtime_min: 128, ticket_cents: 2495, location: 'AMC Lincoln Square 13', format: 'IMAX', in_theaters: true, rating: 4 },
+      { title: 'The Odyssey', watched_on: '2026-08-10', runtime_min: 156, ticket_cents: 1999, location: 'AMC Lincoln Square 13', format: 'Dolby', in_theaters: true, rating: 5 },
+      { title: 'Caught Stealing', watched_on: '2026-08-18', runtime_min: null, ticket_cents: 1899, location: 'AMC Empire 25', format: '', in_theaters: true, rating: 3 },
+      { title: 'F1', watched_on: '2026-07-12', runtime_min: 155, ticket_cents: 2495, location: 'AMC Lincoln Square 13', format: 'IMAX', in_theaters: true, rating: 4 },
+    ];
+
+    document.getElementById('insights-main').innerHTML = renderInsightsHtml({
+      summary: {
+        totalSeen: 4,
+        totalSavings: 1889,
+        totalBilled: 5998,
+        totalCharged: 8888,
+        costPerMovie: 1499,
+        avgTicket: 2222,
+        byMonth: [
+          { month: '2026-08-01', movies: 3, charged: 6393, bill: 2999, savings: 3394 },
+          { month: '2026-07-01', movies: 1, charged: 2495, bill: 2999, savings: -504 },
+        ],
+      },
+      watches,
+      ratings: { buckets: { 1: 0, 2: 0, 3: 1, 4: 2, 5: 1 }, rated: 4, dnf: 0, total: 4 },
+      actors: [],
+      rewatches: [],
+    });
+  </script>
+</body>
+</html>

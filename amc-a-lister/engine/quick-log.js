@@ -36,10 +36,8 @@ export function renderQuickLogBar() {
             <label for="ql-ticket">Price</label>
             <input class="al-quicklog-input" id="ql-ticket" name="ticket" type="text" inputmode="decimal" placeholder="24.95" />
           </div>
-          <div class="al-quicklog-field al-quicklog-field--submit">
-            <label for="ql-submit">Submit</label>
-            <button class="al-quicklog-submit" id="ql-submit" type="submit">Log it</button>
-          </div>
+          <input type="hidden" id="ql-tmdb_id" value="" />
+          <input type="hidden" id="ql-in_theaters" value="true" />
         </div>
 
         <div class="al-quicklog-expand" id="ql-expand" inert>
@@ -82,8 +80,10 @@ export function renderQuickLogBar() {
           </div>
         </div>
 
-        <input type="hidden" id="ql-tmdb_id" value="" />
-        <input type="hidden" id="ql-in_theaters" value="true" />
+        <div class="al-quicklog-field al-quicklog-field--submit">
+          <label for="ql-submit">Submit</label>
+          <button class="al-quicklog-submit" id="ql-submit" type="submit">Log it</button>
+        </div>
       </form>
       <p class="al-quicklog-hint al-muted" id="ql-hint" hidden>Off-theater watches stay in your log but are excluded from savings and leaderboard stats.</p>
       <p class="al-quicklog-status" id="ql-status" aria-live="polite"></p>
