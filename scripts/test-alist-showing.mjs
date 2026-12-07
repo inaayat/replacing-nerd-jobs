@@ -140,6 +140,24 @@ assertDeep(
   'only fills blank theater and ticket; keeps existing format/tmdb',
 );
 
+assertDeep(
+  missingWatchFieldsFromInvite(
+    { location: 'AMC Empire 25', ticket_cents: 1999, format: 'Dolby', auditorium: null, seat: '', tmdb_id: 55 },
+    { location: 'Other', ticket_cents: 2495, format: 'IMAX', auditorium: '9', seat: 'G12', tmdb_id: 99 },
+  ),
+  { auditorium: '9', seat: 'G12' },
+  'fills blank auditorium and seat without overwriting theater, price, or format',
+);
+
+assertDeep(
+  missingWatchFieldsFromInvite(
+    { location: 'AMC Empire 25', ticket_cents: 1999, format: 'Dolby', auditorium: '3', seat: 'J1', tmdb_id: 55 },
+    { location: 'Other', ticket_cents: 2495, format: 'IMAX', auditorium: '9', seat: 'G12', tmdb_id: 99 },
+  ),
+  null,
+  'does not overwrite auditorium or seat the invitee already has',
+);
+
 const invite = inviteFromRow({
   id: 'i1',
   from_user_id: 'a',
@@ -151,6 +169,8 @@ const invite = inviteFromRow({
   tmdb_id: '55',
   location: 'AMC',
   format: 'IMAX',
+  auditorium: '9',
+  seat: 'G12',
   ticket_cents: '2495',
   in_theaters: true,
   created_watch_id: null,
@@ -161,6 +181,7 @@ const invite = inviteFromRow({
   updated_at: 't',
 });
 assert(invite.tmdb_id === 55 && invite.ticket_cents === 2495, 'inviteFromRow coerces numbers');
+assert(invite.auditorium === '9' && invite.seat === 'G12', 'inviteFromRow keeps auditorium and seat');
 assert(invite.from_username === 'inaayat', 'invite keeps usernames');
 
 assertDeep(
@@ -213,6 +234,11 @@ for (const [label, html] of [['quick log', quickLogHtml], ['edit form', editHtml
 }
 assert(editHtml.includes('value="PRIME" selected'), 'edit form keeps a saved PRIME screening selected');
 
+const expandAt = quickLogHtml.indexOf('id="ql-expand"');
+const submitAt = quickLogHtml.indexOf('id="ql-submit"');
+assert(expandAt > -1 && submitAt > expandAt, 'Log it sits after extra fields in the form markup');
+assert(quickLogHtml.includes('al-quicklog-form'), 'quick log wraps primary fields, extras, and submit');
+
 const searchSource = readFileSync(new URL('../lib/a-list.js', import.meta.url), 'utf8');
 const emptySearch = searchSource.slice(
   searchSource.indexOf('if (!needle)'),
@@ -229,6 +255,19 @@ assert(
     && expandCss.slice(0, 220).includes('overflow: visible'),
   'the open quick-log bar does not clip the Seen with menu',
 );
+const mobileQuickLog = css.slice(css.indexOf('@media (max-width: 720px)'));
+assert(
+  mobileQuickLog.includes('.al-quicklog-form')
+    && mobileQuickLog.slice(0, 400).includes('flex-direction: column'),
+  'on phones the add-movie form stacks extras above Log it',
+);
+
+const aListSrc = readFileSync(new URL('../lib/a-list.js', import.meta.url), 'utf8');
+assert(aListSrc.includes('auditorium, seat, ticket_cents'), 'showing invites persist auditorium and seat');
+assert(aListSrc.includes('${invite.auditorium || null}, ${invite.seat || null}'), 'accepting an invite copies auditorium and seat onto a new log row');
+const dbSrc = readFileSync(new URL('../lib/db.js', import.meta.url), 'utf8');
+assert(dbSrc.includes('ADD COLUMN IF NOT EXISTS auditorium TEXT'), 'existing invite rows gain an auditorium column');
+assert(dbSrc.includes('ADD COLUMN IF NOT EXISTS seat TEXT'), 'existing invite rows gain a seat column');
 
 const sentHtml = sentInvitesListHtml([{
   id: 'inv-1',

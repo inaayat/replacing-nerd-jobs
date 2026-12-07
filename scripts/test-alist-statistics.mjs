@@ -7,6 +7,11 @@ import {
   buildTheaterStats,
   buildValueStats,
   recentWatchPosters,
+  formatRuntime,
+  monthScreenTime,
+  monthScreenTimeLabel,
+  combineMonthScreenTimes,
+  buildMonthScreenTimes,
 } from '../amc-a-lister/engine/statistics.js';
 import { renderInsightsHtml } from '../amc-a-lister/engine/insights-view.js';
 
@@ -98,6 +103,59 @@ assert.equal(value.positiveMonths, 1);
 assert.equal(value.activeMonths, 2);
 assert.equal(value.avgVisitsPerActiveMonth, 2);
 assert.equal(value.bestMonth.month, '2026-08-01');
+
+assert.equal(formatRuntime(45), '45m');
+assert.equal(formatRuntime(60), '1h');
+assert.equal(formatRuntime(754), '12h 34m');
+assert.equal(formatRuntime(0), '0m');
+
+assert.deepEqual(
+  monthScreenTime([
+    { runtime_min: 120 },
+    { runtime_min: 90 },
+    { runtime_min: null },
+    { runtime_min: 0 },
+  ]),
+  { totalRuntimeMin: 210, runtimeCount: 2, missingRuntime: 2 },
+);
+
+assert.equal(
+  monthScreenTimeLabel({ totalRuntimeMin: 754, runtimeCount: 6, missingRuntime: 2 }),
+  'Screen time 12h 34m (2 without runtime)',
+);
+assert.equal(
+  monthScreenTimeLabel({ totalRuntimeMin: 120, runtimeCount: 1, missingRuntime: 0 }),
+  'Screen time 2h',
+);
+assert.equal(
+  monthScreenTimeLabel({ totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 2 }),
+  '(2 without runtime)',
+);
+assert.equal(monthScreenTimeLabel({ totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 0 }), '');
+
+assert.deepEqual(
+  combineMonthScreenTimes([
+    { totalRuntimeMin: 120, runtimeCount: 1, missingRuntime: 1 },
+    { totalRuntimeMin: 90, runtimeCount: 1, missingRuntime: 0 },
+  ]),
+  { totalRuntimeMin: 210, runtimeCount: 2, missingRuntime: 1 },
+);
+
+const screenByMonth = buildMonthScreenTimes([
+  { watched_on: '2026-08-02', runtime_min: 120 },
+  { watched_on: '2026-08-10', runtime_min: null },
+  { watched_on: '2026-07-04', runtime_min: 90 },
+]);
+assert.deepEqual(screenByMonth.get('2026-08-01'), {
+  totalRuntimeMin: 120,
+  runtimeCount: 1,
+  missingRuntime: 1,
+});
+assert.deepEqual(screenByMonth.get('2026-07-01'), {
+  totalRuntimeMin: 90,
+  runtimeCount: 1,
+  missingRuntime: 0,
+});
 
 const statsCss = readFileSync(new URL('../amc-a-lister/engine/app.css', import.meta.url), 'utf8');
 assert.match(statsCss, /\.al-stats-table col\.al-stats-col-name \{\s*width:\s*42%;/);
@@ -202,5 +260,40 @@ const threeBar = repeatRatings.slice(repeatRatings.indexOf('>3★<'), repeatRati
 assert.equal((fiveBar.match(/Digger/g) || []).length, 1, 'the higher rating is the only bar that lists the film');
 assert.equal((threeBar.match(/Digger/g) || []).length, 0, 'the lower repeat rating does not list the film');
 assert.match(repeatRatings, /Each movie counts once/);
+
+const monthHtml = renderInsightsHtml({
+  summary: {
+    totalSeen: 3,
+    totalSavings: 2001,
+    totalBilled: 2999,
+    totalCharged: 5000,
+    costPerMovie: 1000,
+    byMonth: [
+      { month: '2026-08-01', movies: 3, charged: 5000, bill: 2999, savings: 2001 },
+      { month: '2026-07-01', movies: 0, charged: 0, bill: 2999, savings: -2999 },
+    ],
+  },
+  watches: [
+    { title: 'One', watched_on: '2026-08-02', runtime_min: 120, in_theaters: true },
+    { title: 'Two', watched_on: '2026-08-10', runtime_min: 90, in_theaters: true },
+    { title: 'Three', watched_on: '2026-08-20', runtime_min: null, in_theaters: true },
+  ],
+  ratings: { buckets: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, rated: 0, dnf: 0, total: 3 },
+  actors: [],
+  rewatches: [],
+});
+assert.match(monthHtml, /al-month-screen-time/, 'monthly screen time sits under the month name');
+assert.match(monthHtml, /al-month-screen-dur/, 'the duration stays on one line');
+assert.match(monthHtml, /al-month-screen-miss/, 'the missing-runtime note is a separate line');
+assert.match(monthHtml, /Screen time 3h 30m[\s\S]*\(1 without runtime\)/, 'August sums runtimes and notes the missing one');
+assert.match(monthHtml, />Watched</, 'the month table still has a Watched column');
+assert.match(monthHtml, />Charged</, 'the month table still has a Charged column');
+assert.match(monthHtml, />Billed</, 'the month table still has a Billed column');
+assert.match(monthHtml, />Savings</, 'the month table still has a Savings column');
+assert.doesNotMatch(monthHtml, /<th[^>]*>Screen time/, 'screen time is not a sixth column');
+const julyCell = monthHtml.slice(monthHtml.indexOf('Jul 2026'), monthHtml.indexOf('Jul 2026') + 400);
+assert.doesNotMatch(julyCell, /Screen time/, 'a billed month with no movies has no screen-time line');
+assert.match(statsCss, /\.al-month-screen-time \{/, 'month screen time has compact subtitle styles');
+assert.match(statsCss, /\.al-month-screen-dur \{/, 'duration does not wrap mid-value');
 
 console.log('A-Lister statistics tests passed');

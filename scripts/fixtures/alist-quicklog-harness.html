@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quick log harness</title>
+  <link rel="stylesheet" href="/amc-a-lister/engine/app.css" />
+  <style>
+    body { margin: 0; background: var(--al-cream, #faf3e3); padding: 12px; }
+  </style>
+</head>
+<body data-page="log">
+  <div id="root"></div>
+  <script type="module">
+    import { renderQuickLogBar } from '/amc-a-lister/engine/quick-log.js';
+
+    document.getElementById('root').innerHTML = renderQuickLogBar();
+    const shell = document.getElementById('al-quicklog');
+    shell.classList.add('has-title', 'is-expanded');
+    document.getElementById('ql-expand').removeAttribute('inert');
+    document.getElementById('ql-title').value = 'Weapons';
+    document.getElementById('ql-location').value = 'AMC Lincoln Square 13';
+    document.getElementById('ql-ticket').value = '24.95';
+    document.getElementById('ql-format').value = 'IMAX';
+    document.getElementById('ql-auditorium').value = '9';
+    document.getElementById('ql-seat').value = 'G12';
+    document.getElementById('ql-rating').value = '4';
+    document.getElementById('ql-notes').value = 'Late show';
+  </script>
+</body>
+</html>
