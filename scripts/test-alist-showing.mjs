@@ -256,10 +256,23 @@ assert(
   'the open quick-log bar does not clip the Seen with menu',
 );
 const mobileQuickLog = css.slice(css.indexOf('@media (max-width: 720px)'));
+const mobileFormRule = mobileQuickLog.slice(
+  mobileQuickLog.indexOf('.al-quicklog-form {'),
+  mobileQuickLog.indexOf('.al-quicklog-primary,'),
+);
 assert(
-  mobileQuickLog.includes('.al-quicklog-form')
-    && mobileQuickLog.slice(0, 400).includes('flex-direction: column'),
-  'on phones the add-movie form stacks extras above Log it',
+  mobileFormRule.includes('flex-direction: column')
+    && mobileFormRule.includes('align-items: stretch'),
+  'on phones the add-movie form stacks extras above Log it and stretches fields full width',
+);
+assert(
+  mobileQuickLog.includes('.al-quicklog.has-title:not(.is-off-theater) .al-quicklog-primary')
+    && mobileQuickLog.includes('grid-template-columns: 1fr'),
+  'on phones a typed title does not keep the desktop four-column primary grid',
+);
+assert(
+  /\.al-quicklog-form \{\s*display:\s*grid;\s*grid-template-columns:\s*minmax\(0, 1fr\) auto;/.test(css),
+  'desktop still places Log it beside the primary row',
 );
 
 const aListSrc = readFileSync(new URL('../lib/a-list.js', import.meta.url), 'utf8');
