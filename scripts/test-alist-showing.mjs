@@ -274,6 +274,18 @@ assert(
   /\.al-quicklog-form \{\s*display:\s*grid;\s*grid-template-columns:\s*minmax\(0, 1fr\) auto;/.test(css),
   'desktop still places Log it beside the primary row',
 );
+const desktopSubmit = css.slice(
+  css.indexOf('.al-quicklog-field--submit {'),
+  css.indexOf('@media (max-width: 720px)'),
+);
+assert(
+  !desktopSubmit.includes('margin-top'),
+  'desktop Log it stays end-aligned on the primary row without extra top margin',
+);
+assert(
+  /\.al-quicklog-field--submit \{\s*width:\s*100%;\s*margin-top:\s*16px;/.test(mobileQuickLog),
+  'on phones Log it keeps 16px of space above the button',
+);
 
 const aListSrc = readFileSync(new URL('../lib/a-list.js', import.meta.url), 'utf8');
 assert(aListSrc.includes('auditorium, seat, ticket_cents'), 'showing invites persist auditorium and seat');
