@@ -121,16 +121,13 @@ assert.deepEqual(
 
 assert.equal(
   monthScreenTimeLabel({ totalRuntimeMin: 754, runtimeCount: 6, missingRuntime: 2 }),
-  'Screen time 12h 34m (2 without runtime)',
+  '12h 34m',
 );
 assert.equal(
   monthScreenTimeLabel({ totalRuntimeMin: 120, runtimeCount: 1, missingRuntime: 0 }),
-  'Screen time 2h',
+  '2h',
 );
-assert.equal(
-  monthScreenTimeLabel({ totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 2 }),
-  '(2 without runtime)',
-);
+assert.equal(monthScreenTimeLabel({ totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 2 }), '');
 assert.equal(monthScreenTimeLabel({ totalRuntimeMin: 0, runtimeCount: 0, missingRuntime: 0 }), '');
 
 assert.deepEqual(
@@ -282,18 +279,27 @@ const monthHtml = renderInsightsHtml({
   actors: [],
   rewatches: [],
 });
-assert.match(monthHtml, /al-month-screen-time/, 'monthly screen time sits under the month name');
-assert.match(monthHtml, /al-month-screen-dur/, 'the duration stays on one line');
-assert.match(monthHtml, /al-month-screen-miss/, 'the missing-runtime note is a separate line');
-assert.match(monthHtml, /Screen time 3h 30m[\s\S]*\(1 without runtime\)/, 'August sums runtimes and notes the missing one');
+const monthTable = monthHtml.slice(
+  monthHtml.indexOf('class="al-table al-month-table"'),
+  monthHtml.indexOf('</table>', monthHtml.indexOf('class="al-table al-month-table"')) + 8,
+);
+assert.match(monthTable, /<th class="num al-month-time">Time<\/th>/, 'monthly screen time is its own Time column');
+assert.match(monthTable, /<td class="num al-month-time">3h 30m<\/td>/, 'August sums runtimes into the Time cell');
+assert.match(monthTable, /<th class="num al-month-time">3h 30m<\/th>/, 'the Total row includes Time');
+assert.doesNotMatch(monthTable, /without runtime/, 'missing runtimes are omitted');
+assert.doesNotMatch(monthTable, /Screen time/, 'Time cells are compact durations, not a Screen time subtitle');
 assert.match(monthHtml, />Watched</, 'the month table still has a Watched column');
 assert.match(monthHtml, />Charged</, 'the month table still has a Charged column');
 assert.match(monthHtml, />Billed</, 'the month table still has a Billed column');
 assert.match(monthHtml, />Savings</, 'the month table still has a Savings column');
-assert.doesNotMatch(monthHtml, /<th[^>]*>Screen time/, 'screen time is not a sixth column');
-const julyCell = monthHtml.slice(monthHtml.indexOf('Jul 2026'), monthHtml.indexOf('Jul 2026') + 400);
-assert.doesNotMatch(julyCell, /Screen time/, 'a billed month with no movies has no screen-time line');
-assert.match(statsCss, /\.al-month-screen-time \{/, 'month screen time has compact subtitle styles');
-assert.match(statsCss, /\.al-month-screen-dur \{/, 'duration does not wrap mid-value');
+const julyCell = monthHtml.slice(monthHtml.indexOf('Jul 2026'), monthHtml.indexOf('Jul 2026') + 280);
+assert.match(julyCell, /<td class="num al-month-time">—<\/td>/, 'a billed month with no movies shows an em dash for Time');
+assert.doesNotMatch(statsCss, /\.al-month-screen-time \{/, 'screen time is no longer stacked under the month name');
+assert.match(statsCss, /\.al-month-table \.al-month-time \{/, 'the Time column stays on one line');
+assert.match(
+  statsCss,
+  /\.al-by-month \.al-month-table td:first-child \{[\s\S]*white-space:\s*nowrap;/,
+  'phone month names stay one line',
+);
 
 console.log('A-Lister statistics tests passed');

@@ -44,7 +44,7 @@ This repo is a no-build Vercel site (see `README.md` for structure/deploy). Non-
  - `node scripts/test-financial-modeler-mobile.mjs` — Financial Modeler phone walkthrough (`financial-modeler/mobile.js`)
  - `node scripts/test-financial-modeler-information.mjs` — Filings reference search, series, and EDGAR links
   - `node scripts/test-public-imports.mjs` — no browser-loaded file imports server-only `/lib/` code
-  - `node scripts/test-alist-statistics.mjs` — A-Lister theater, format, day, habit, value summaries, and monthly screen time
+  - `node scripts/test-alist-statistics.mjs` — A-Lister theater, format, day, habit, value summaries, and monthly Time column
   - `node scripts/test-alist-watch-log.mjs` — Watch log poster grid: two columns on phones, date/theater/cost/half-star rating on the card, expand to the full grid row with screening/film groups and FLIP, icon actions
   - `node scripts/test-alist-posters.mjs` — Watch log poster hydration and write-time TMDB linking: exact title + year near screening date, skip if ambiguous, never overwrite theater/cost/rating/date or an existing tmdb_id (`lib/a-list-poster-match.js`)
   - `node scripts/test-alist-tv-watch-grid.mjs` — Watched TV poster grid: same two-across card as the movie log, with date, episode, and star rating on the face, notes and show details in place, and Edit/Delete icon buttons

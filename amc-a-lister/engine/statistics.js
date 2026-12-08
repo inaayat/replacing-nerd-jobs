@@ -21,12 +21,9 @@ export function monthScreenTime(watches) {
 }
 
 export function monthScreenTimeLabel(stats) {
-  const { totalRuntimeMin = 0, runtimeCount = 0, missingRuntime = 0 } = stats || {};
-  if (!runtimeCount && !missingRuntime) return '';
-  const parts = [];
-  if (runtimeCount) parts.push(`Screen time ${formatRuntime(totalRuntimeMin)}`);
-  if (missingRuntime) parts.push(`(${missingRuntime} without runtime)`);
-  return parts.join(' ');
+  const { totalRuntimeMin = 0, runtimeCount = 0 } = stats || {};
+  if (!runtimeCount) return '';
+  return formatRuntime(totalRuntimeMin);
 }
 
 export function combineMonthScreenTimes(list) {
