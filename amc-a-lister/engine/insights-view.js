@@ -517,6 +517,7 @@ function renderMonthTable(byMonth, moviesByMonth, screenTimeByMonth = new Map())
           <tr>
             <th>Month</th>
             <th class="num" title="Watched"><span class="al-th-full">Watched</span><span class="al-th-short">#</span></th>
+            <th class="num al-month-time">Time</th>
             <th class="num">Charged</th>
             <th class="num">Billed</th>
             <th class="num">Savings</th>
@@ -531,11 +532,9 @@ function renderMonthTable(byMonth, moviesByMonth, screenTimeByMonth = new Map())
         </tbody>
         <tfoot>
           <tr class="al-month-total">
-            <th scope="row">
-              Total
-              ${renderScreenTime(totalScreen)}
-            </th>
+            <th scope="row">Total</th>
             <th class="num">${totals.movies}</th>
+            <th class="num al-month-time">${screenTimeCell(totalScreen)}</th>
             <th class="num">${money(totals.charged)}</th>
             <th class="num">${money(totals.bill)}</th>
             <th class="num ${savingsClass(totals.savings)}">${formatSavings(totals.savings)}</th>
@@ -546,29 +545,19 @@ function renderMonthTable(byMonth, moviesByMonth, screenTimeByMonth = new Map())
   `;
 }
 
-function renderScreenTime(stats) {
-  const label = monthScreenTimeLabel(stats);
-  if (!label) return '';
-  const missingAt = label.indexOf('(');
-  const main = missingAt >= 0 ? label.slice(0, missingAt).trim() : label;
-  const missing = missingAt >= 0 ? label.slice(missingAt) : '';
-  return `
-    <span class="al-month-screen-time">
-      ${main ? `<span class="al-month-screen-dur">${escapeHtml(main)}</span>` : ''}
-      ${missing ? `<span class="al-month-screen-miss">${escapeHtml(missing)}</span>` : ''}
-    </span>
-  `;
+function screenTimeCell(stats) {
+  return escapeHtml(monthScreenTimeLabel(stats) || '—');
 }
 
 function renderMonthRow(row, movies, screenTime) {
   return `
     <tr class="al-month-row al-hover-target" tabindex="0">
       <td>
-        <span class="al-month-name">${escapeHtml(monthLabel(row.month))}</span>
-        ${row.movies ? renderScreenTime(screenTime) : ''}
+        ${escapeHtml(monthLabel(row.month))}
         ${renderMoviesPopup(movies, { empty: 'No movies this month.' })}
       </td>
       <td class="num">${row.movies}</td>
+      <td class="num al-month-time">${screenTimeCell(screenTime)}</td>
       <td class="num">${money(row.charged)}</td>
       <td class="num">${money(row.bill)}</td>
       <td class="num ${savingsClass(row.savings)}">${formatSavings(row.savings)}</td>

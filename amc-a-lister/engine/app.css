@@ -3785,19 +3785,35 @@ table.al-table {
 
   .al-by-month .al-month-table th:first-child,
   .al-by-month .al-month-table td:first-child {
-    width: 30%;
+    width: 22%;
     padding-left: 2px;
-    white-space: normal;
+    white-space: nowrap;
     font-weight: 600;
-    vertical-align: top;
+    vertical-align: middle;
   }
 
   .al-by-month .al-month-table th.num,
   .al-by-month .al-month-table td.num {
-    width: 17.5%;
     padding-right: 2px;
     text-align: right !important;
     font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+
+  .al-by-month .al-month-table th:nth-child(2),
+  .al-by-month .al-month-table td:nth-child(2) {
+    width: 8%;
+  }
+
+  .al-by-month .al-month-table th.al-month-time,
+  .al-by-month .al-month-table td.al-month-time {
+    width: 16%;
+    font-size: 0.62rem;
+  }
+
+  .al-by-month .al-month-table th:nth-child(n+4),
+  .al-by-month .al-month-table td:nth-child(n+4) {
+    width: 18%;
   }
 
   .al-by-month .al-th-full {
@@ -3811,10 +3827,6 @@ table.al-table {
   .al-by-month .al-month-table tfoot th {
     border-top: 2px solid var(--al-line);
     padding-top: 8px;
-  }
-
-  .al-month-screen-time {
-    font-size: 0.62rem;
   }
 
   .al-insight .al-table-wrap--cards {
@@ -4099,37 +4111,15 @@ table.al-table {
   font-size: 0.82rem;
 }
 
-.al-month-name {
-  display: block;
+.al-month-table .al-month-time {
   white-space: nowrap;
-}
-
-.al-month-screen-time {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--al-muted);
-  line-height: 1.25;
-  white-space: normal;
-}
-
-.al-month-screen-dur {
-  white-space: nowrap;
-}
-
-.al-month-screen-miss {
-  display: block;
+  font-variant-numeric: tabular-nums;
 }
 
 .al-month-table tfoot th {
   border-top: 2px solid var(--al-line);
   font-weight: 600;
   color: var(--al-text);
-}
-
-.al-month-table tfoot .al-month-screen-time {
-  font-weight: 400;
 }
 
 .al-month-table .is-savings { color: #0d7a42; }
